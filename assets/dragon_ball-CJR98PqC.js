@@ -1,0 +1,1 @@
+var e=`/bubu_lv42/assets/dragon_ball-DFBnO0nV.jpg`;export{e as t};
