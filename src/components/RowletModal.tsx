@@ -232,22 +232,29 @@ export function RowletModal({ highScore, onUpdateHighScore, onClose }: RowletMod
   const [finished, setFinished] = useState(false)
   const caughtRef = useRef(caughtEffects)
   caughtRef.current = caughtEffects
+  const scoreRef = useRef(score)
+  scoreRef.current = score
 
+  // Pure 1-second interval that never resets when score changes
   useEffect(() => {
     if (!playing) return
-    if (timeLeft <= 0) {
-      setPlaying(false)
-      setSpawns({})
-      setFinished(true)
-      if (score > highScore) {
-        onUpdateHighScore(score)
-        sound.playChime()
-      }
-      return
+    const interval = setInterval(() => {
+      setTimeLeft((t) => (t <= 1 ? 0 : t - 1))
+    }, 1000)
+    return () => clearInterval(interval)
+  }, [playing])
+
+  // Finish game when timeLeft hits 0
+  useEffect(() => {
+    if (!playing || timeLeft > 0) return
+    setPlaying(false)
+    setSpawns({})
+    setFinished(true)
+    if (scoreRef.current > highScore) {
+      onUpdateHighScore(scoreRef.current)
+      sound.playChime()
     }
-    const timer = setTimeout(() => setTimeLeft((t) => t - 1), 1000)
-    return () => clearTimeout(timer)
-  }, [playing, timeLeft, score, highScore, onUpdateHighScore])
+  }, [playing, timeLeft, highScore, onUpdateHighScore])
 
   // Spawn 2 to 6 characters simultaneously across the 9 tree holes (skip holes still showing caught effect)
   useEffect(() => {
