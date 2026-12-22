@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Background -->
+  <rect width="256" height="256" rx="24" fill="#0f172a"/>
+  <!-- Feet -->
+  <path d="M96 208 L84 222 M96 208 L96 224 M96 208 L108 220" stroke="#e07a38" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <path d="M160 208 L148 220 M160 208 L160 224 M160 208 L172 222" stroke="#e07a38" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <!-- Tail leaf -->
+  <path d="M175 190 Q208 198 214 176 Q192 170 175 180 Z" fill="#4f8f47"/>
+  <!-- Round Body (Sandy-brown / cream) -->
+  <ellipse cx="128" cy="134" rx="76" ry="78" fill="#d8b994"/>
+  <!-- White underbelly -->
+  <path d="M68 145 Q128 135 188 145 Q182 206 128 212 Q74 206 68 145 Z" fill="#f8f6f0"/>
+  <!-- Left Wing -->
+  <path d="M52 126 Q38 158 64 178 Q72 152 68 124 Z" fill="#c7a47c"/>
+  <path d="M54 152 Q46 168 62 176" stroke="#4f8f47" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <!-- Right Wing -->
+  <path d="M204 126 Q218 158 192 178 Q184 152 188 124 Z" fill="#c7a47c"/>
+  <path d="M202 152 Q210 168 194 176" stroke="#4f8f47" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <!-- White Facial Disk (double overlapping circles) -->
+  <circle cx="102" cy="104" r="34" fill="#ffffff"/>
+  <circle cx="154" cy="104" r="34" fill="#ffffff"/>
+  <!-- Eyes -->
+  <ellipse cx="96" cy="104" rx="10" ry="12" fill="#18181b"/>
+  <ellipse cx="160" cy="104" rx="10" ry="12" fill="#18181b"/>
+  <circle cx="93" cy="99" r="3.5" fill="#ffffff"/>
+  <circle cx="157" cy="99" r="3.5" fill="#ffffff"/>
+  <!-- Two-toned Beak -->
+  <path d="M119 108 Q128 102 137 108 L128 118 Z" fill="#ffffff" stroke="#d4d4d8" stroke-width="1"/>
+  <path d="M120 116 L136 116 L128 126 Z" fill="#e07a38"/>
+  <!-- Green Bowtie Leaves -->
+  <path d="M128 154 Q102 140 94 156 Q104 172 128 158 Z" fill="#3f7d3a"/>
+  <path d="M128 154 Q154 140 162 156 Q152 172 128 158 Z" fill="#4f8f47"/>
+  <circle cx="128" cy="156" r="5" fill="#2f612b"/>
+</svg>
