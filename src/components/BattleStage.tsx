@@ -29,6 +29,8 @@ interface QueenEntity {
   y: number
   eyeState: 'normal' | 'angry' | 'stunned'
   isHiding: boolean
+  charging: boolean
+  nextAttackAt: number
 }
 
 const QUEEN_MAX_HP = 420 // 10 hits of -42 per queen
@@ -76,6 +78,7 @@ function HeartIcon({
 }
 
 function createInitialQueens(count: number): QueenEntity[] {
+  const now = Date.now()
   return Array.from({ length: count }, (_, i) => ({
     id: i + 1,
     hp: QUEEN_MAX_HP,
@@ -83,6 +86,9 @@ function createInitialQueens(count: number): QueenEntity[] {
     y: 50 + ((i * 45) % 180),
     eyeState: 'normal',
     isHiding: false,
+    charging: false,
+    // Stagger each queen's initial attack window so they attack independently!
+    nextAttackAt: now + 1400 + i * 650 + Math.random() * 400,
   }))
 }
 
@@ -156,62 +162,85 @@ export function BattleStage({ replayCount = 0, onVictory }: BattleStageProps) {
     return () => clearInterval(mover)
   }, [defeated, playerDown])
 
-  // Periodic attack from one random visible living queen; Shield blocks ALL attacks!
+  // Independent staggered attack scheduler for EVERY living queen!
   useEffect(() => {
     if (defeated || playerDown) return
-    const attackTimer = setInterval(() => {
+    const scheduler = setInterval(() => {
       if (defeatedRef.current || playerDownRef.current) return
-      const visibleLiving = queensRef.current.filter((q) => q.hp > 0 && !q.isHiding)
-      if (visibleLiving.length === 0) return
+      const now = Date.now()
+      const readyQueens = queensRef.current.filter(
+        (q) => q.hp > 0 && !q.isHiding && !q.charging && now >= q.nextAttackAt
+      )
+      if (readyQueens.length === 0) return
 
-      const attacker = visibleLiving[Math.floor(Math.random() * visibleLiving.length)]
+      const readyIds = new Set(readyQueens.map((q) => q.id))
       setQueens((prev) =>
-        prev.map((q) => (q.id === attacker.id ? { ...q, eyeState: 'angry' } : q))
+        prev.map((q) =>
+          readyIds.has(q.id)
+            ? {
+                ...q,
+                charging: true,
+                eyeState: 'angry',
+                nextAttackAt: now + 2600 + Math.random() * 1400,
+              }
+            : q
+        )
       )
 
-      setTimeout(() => {
-        if (defeatedRef.current || playerDownRef.current) return
-        const currentAttacker = queensRef.current.find((q) => q.id === attacker.id)
-        if (!currentAttacker || currentAttacker.hp <= 0 || currentAttacker.isHiding) {
-          return
-        }
-
-        if (shieldingRef.current) {
-          sound.playShieldBlock()
-          navigator.vibrate?.(35)
-          setBlockNotice(true)
-          setTimeout(() => setBlockNotice(false), 750)
-          setQueens((prev) =>
-            prev.map((q) => (q.id === attacker.id ? { ...q, eyeState: 'normal' } : q))
-          )
-          return
-        }
-
-        sound.playHitPlayer()
-        navigator.vibrate?.(55)
-        const vfxId = Date.now() + Math.random()
-        setBossAttacks((prev) => [
-          ...prev.slice(-3),
-          { id: vfxId, x: currentAttacker.x, y: currentAttacker.y },
-        ])
-        setDamageFlash(true)
-        setShaking(true)
+      readyQueens.forEach((attacker) => {
         setTimeout(() => {
-          setDamageFlash(false)
-          setShaking(false)
-        }, 240)
+          if (defeatedRef.current || playerDownRef.current) return
+          const current = queensRef.current.find((q) => q.id === attacker.id)
+          if (!current || current.hp <= 0 || current.isHiding) {
+            setQueens((prev) =>
+              prev.map((q) =>
+                q.id === attacker.id ? { ...q, charging: false, eyeState: 'normal' } : q
+              )
+            )
+            return
+          }
 
-        setHearts((prev) => {
-          const next = Math.max(0, prev - 0.5)
-          if (next <= 0) setPlayerDown(true)
-          return next
-        })
-        setQueens((prev) =>
-          prev.map((q) => (q.id === attacker.id ? { ...q, eyeState: 'normal' } : q))
-        )
-      }, 700)
-    }, 2400)
-    return () => clearInterval(attackTimer)
+          if (shieldingRef.current) {
+            sound.playShieldBlock()
+            navigator.vibrate?.(35)
+            setBlockNotice(true)
+            setTimeout(() => setBlockNotice(false), 750)
+            setQueens((prev) =>
+              prev.map((q) =>
+                q.id === attacker.id ? { ...q, charging: false, eyeState: 'normal' } : q
+              )
+            )
+            return
+          }
+
+          sound.playHitPlayer()
+          navigator.vibrate?.(55)
+          const vfxId = Date.now() + Math.random()
+          setBossAttacks((prev) => [
+            ...prev.slice(-5),
+            { id: vfxId, x: current.x, y: current.y },
+          ])
+          setDamageFlash(true)
+          setShaking(true)
+          setTimeout(() => {
+            setDamageFlash(false)
+            setShaking(false)
+          }, 240)
+
+          setHearts((prev) => {
+            const next = Math.max(0, prev - 0.5)
+            if (next <= 0) setPlayerDown(true)
+            return next
+          })
+          setQueens((prev) =>
+            prev.map((q) =>
+              q.id === attacker.id ? { ...q, charging: false, eyeState: 'normal' } : q
+            )
+          )
+        }, 700)
+      })
+    }, 200)
+    return () => clearInterval(scheduler)
   }, [defeated, playerDown])
 
   const triggerSwordSwing = (x: number, y: number) => {
