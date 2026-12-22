@@ -24,15 +24,24 @@ const RowletModal = lazy(() =>
 const BirthdayLetterModal = lazy(() =>
   import('./components/BirthdayLetterModal').then((m) => ({ default: m.BirthdayLetterModal }))
 )
+const CuccoGlideModal = lazy(() =>
+  import('./components/CuccoGlideModal').then((m) => ({ default: m.CuccoGlideModal }))
+)
+const CuccoSwarmModal = lazy(() =>
+  import('./components/CuccoSwarmModal').then((m) => ({ default: m.CuccoSwarmModal }))
+)
 
 type Stage = 'intro' | 'battle' | 'levelup' | 'chest' | 'hub'
-type ModalType = 'dragonball' | 'rowlet' | 'letter' | null
+type ModalType = 'dragonball' | 'rowlet' | 'cucco_glide' | 'cucco_swarm' | 'letter' | null
 
 const STORAGE_KEYS = {
   COMPLETED: 'bubu_lv42_completed',
   AVATAR: 'bubu_lv42_avatar',
   DRAGON_BALL: 'bubu_lv42_dragonball_redeemed',
   ROWLET_HIGH: 'bubu_lv42_rowlet_highscore',
+  CUCCO_GLIDE_HIGH: 'bubu_lv42_cucco_glide_high',
+  CUCCO_SWARM_WINS: 'bubu_lv42_cucco_swarm_wins',
+  REPLAY_COUNT: 'bubu_lv42_replay_count',
 }
 
 export function App() {
@@ -40,6 +49,9 @@ export function App() {
     localStorage.getItem(STORAGE_KEYS.COMPLETED) === 'true' ? 'hub' : 'intro'
   )
   const [muted, setMuted] = useState(false)
+  const [hasOpenedChest, setHasOpenedChest] = useState<boolean>(
+    () => localStorage.getItem(STORAGE_KEYS.COMPLETED) === 'true'
+  )
   const [activeModal, setActiveModal] = useState<ModalType>(null)
 
   const [avatarUrl, setAvatarUrl] = useState<string | null>(() =>
@@ -51,6 +63,18 @@ export function App() {
   const [rowletHighScore, setRowletHighScore] = useState<number>(() => {
     const saved = localStorage.getItem(STORAGE_KEYS.ROWLET_HIGH)
     return saved ? Number(saved) || 0 : 0
+  })
+  const [cuccoGlideHigh, setCuccoGlideHigh] = useState<number>(() => {
+    const saved = localStorage.getItem(STORAGE_KEYS.CUCCO_GLIDE_HIGH)
+    return saved ? Number(saved) || 0 : 0
+  })
+  const [cuccoSwarmWins, setCuccoSwarmWins] = useState<number>(() => {
+    const saved = localStorage.getItem(STORAGE_KEYS.CUCCO_SWARM_WINS)
+    return saved ? Number(saved) || 0 : 0
+  })
+  const [replayCount, setReplayCount] = useState<number>(() => {
+    const saved = localStorage.getItem(STORAGE_KEYS.REPLAY_COUNT)
+    return saved ? Math.min(17, Number(saved) || 0) : 0
   })
 
   useEffect(() => {
@@ -66,6 +90,7 @@ export function App() {
 
   const handleChestOpened = () => {
     localStorage.setItem(STORAGE_KEYS.COMPLETED, 'true')
+    setHasOpenedChest(true)
     setStage('hub')
   }
 
@@ -84,6 +109,26 @@ export function App() {
       localStorage.setItem(STORAGE_KEYS.ROWLET_HIGH, String(score))
       setRowletHighScore(score)
     }
+  }
+
+  const handleUpdateCuccoGlideHigh = (score: number) => {
+    if (score > cuccoGlideHigh) {
+      localStorage.setItem(STORAGE_KEYS.CUCCO_GLIDE_HIGH, String(score))
+      setCuccoGlideHigh(score)
+    }
+  }
+
+  const handleWinCuccoSwarm = () => {
+    const next = cuccoSwarmWins + 1
+    localStorage.setItem(STORAGE_KEYS.CUCCO_SWARM_WINS, String(next))
+    setCuccoSwarmWins(next)
+  }
+
+  const handleReplay = () => {
+    const nextReplay = Math.min(17, replayCount + 1)
+    localStorage.setItem(STORAGE_KEYS.REPLAY_COUNT, String(nextReplay))
+    setReplayCount(nextReplay)
+    setStage('intro')
   }
 
   return (
@@ -110,8 +155,15 @@ export function App() {
         }
       >
         {stage === 'intro' && <QuestIntroStage onAccept={() => setStage('battle')} />}
-        {stage === 'battle' && <BattleStage onVictory={() => setStage('levelup')} />}
-        {stage === 'levelup' && <LevelUpStage onNext={() => setStage('chest')} />}
+        {stage === 'battle' && (
+          <BattleStage replayCount={replayCount} onVictory={() => setStage('levelup')} />
+        )}
+        {stage === 'levelup' && (
+          <LevelUpStage
+            alreadyOpened={hasOpenedChest}
+            onNext={() => setStage(hasOpenedChest ? 'hub' : 'chest')}
+          />
+        )}
         {stage === 'chest' && <ChestStage onOpened={handleChestOpened} />}
         {stage === 'hub' && (
           <HeroCardHub
@@ -121,8 +173,12 @@ export function App() {
             onAvatarChange={handleAvatarChange}
             onOpenDragonBall={() => setActiveModal('dragonball')}
             onOpenRowlet={() => setActiveModal('rowlet')}
+            onOpenCuccoGlide={() => setActiveModal('cucco_glide')}
+            onOpenCuccoSwarm={() => setActiveModal('cucco_swarm')}
             onOpenLetter={() => setActiveModal('letter')}
-            onReplay={() => setStage('intro')}
+            cuccoGlideHigh={cuccoGlideHigh}
+            cuccoSwarmWins={cuccoSwarmWins}
+            onReplay={handleReplay}
           />
         )}
 
@@ -138,6 +194,22 @@ export function App() {
           <RowletModal
             highScore={rowletHighScore}
             onUpdateHighScore={handleUpdateHighScore}
+            onClose={() => setActiveModal(null)}
+          />
+        )}
+
+        {activeModal === 'cucco_glide' && (
+          <CuccoGlideModal
+            highScore={cuccoGlideHigh}
+            onUpdateHighScore={handleUpdateCuccoGlideHigh}
+            onClose={() => setActiveModal(null)}
+          />
+        )}
+
+        {activeModal === 'cucco_swarm' && (
+          <CuccoSwarmModal
+            wins={cuccoSwarmWins}
+            onWin={handleWinCuccoSwarm}
             onClose={() => setActiveModal(null)}
           />
         )}

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Camera, RotateCcw, Download, Check } from 'lucide-react'
 import { HeartContainerIcon } from './BirthdayLetterModal'
+import { CuccoSvg } from './CuccoSvg'
 import dragonBallImg from '../assets/dragon_ball.jpg'
 import rowletThumb from '../assets/rowlet/rowlet_3.png'
 import heroCrestImg from '../assets/ui/hero_crest.png'
@@ -15,9 +16,13 @@ interface HeroCardHubProps {
   avatarUrl: string | null
   dragonBallRedeemed: boolean
   rowletHighScore: number
+  cuccoGlideHigh: number
+  cuccoSwarmWins: number
   onAvatarChange: (dataUrl: string) => void
   onOpenDragonBall: () => void
   onOpenRowlet: () => void
+  onOpenCuccoGlide: () => void
+  onOpenCuccoSwarm: () => void
   onOpenLetter: () => void
   onReplay: () => void
 }
@@ -26,9 +31,13 @@ export function HeroCardHub({
   avatarUrl,
   dragonBallRedeemed,
   rowletHighScore,
+  cuccoGlideHigh,
+  cuccoSwarmWins,
   onAvatarChange,
   onOpenDragonBall,
   onOpenRowlet,
+  onOpenCuccoGlide,
+  onOpenCuccoSwarm,
   onOpenLetter,
   onReplay,
 }: HeroCardHubProps) {
@@ -286,6 +295,44 @@ export function HeroCardHub({
             <p className="text-xs font-black text-emerald-200">偷襲木木鴞</p>
             <p className="truncate text-[10px] text-emerald-300">
               最高分：{rowletHighScore} 分
+            </p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            sound.playPop()
+            onOpenCuccoGlide()
+          }}
+          className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-sky-400/50 bg-[#122233] p-3 text-left shadow-md transition active:scale-95 hover:border-sky-300"
+        >
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-500/15">
+            <CuccoSvg flapping className="h-9 w-9" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-black text-sky-200">咕咕雞滑翔接寶</p>
+            <p className="truncate text-[10px] text-sky-300">
+              最高分：{cuccoGlideHigh} 分
+            </p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            sound.playPop()
+            onOpenCuccoSwarm()
+          }}
+          className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-rose-400/50 bg-[#2a151d] p-3 text-left shadow-md transition active:scale-95 hover:border-rose-300"
+        >
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-rose-500/15">
+            <CuccoSvg angry flapping className="h-9 w-9" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-black text-rose-200">閃避暴怒雞群</p>
+            <p className="truncate text-[10px] text-orange-300">
+              過關：{cuccoSwarmWins} 次
             </p>
           </div>
         </button>

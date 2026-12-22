@@ -95,18 +95,30 @@ class SoundEngine {
       174.61, 0, 146.83, 0, 130.81, 0, 146.83, 0,
     ]
 
-    // Zelda's Lullaby: E5 - G5 - D5 - C5 - D5 - E5 - G5 - D5 ... E5 - G5 - D6 - C6 - G5 - F5 - E5 - D5
+    // Authentic 3/4 Waltz Zelda's Lullaby (Ocarina of Time):
+    // B4 (hold) - D5 | A4 (hold) - G4 A4 | B4 (hold) - D5 | A4 (hold) ...
+    // B4 (hold) - D5 | A5 (hold) - G5 | D5 (hold) - C5 B4 | A4 (hold)
+    // (In G major / C major: E5 - G5 - D5 - C5 D5 - E5 - G5 - D5 ... E5 - G5 - D6 - C6 - G5 - F5 E5 - D5)
+    // Using 8th-note grid (260ms/step, 6 steps = 1 bar of 3/4):
     const adventureMelody = [
-      659.25, 659.25, 783.99, 587.33, 523.25, 587.33,
-      659.25, 659.25, 783.99, 587.33, 587.33, 0,
-      659.25, 659.25, 783.99, 1174.66, 1046.5, 783.99,
-      698.46, 659.25, 587.33, 587.33, 0, 0,
+      659.25, 0, 0, 0, 783.99, 0,             // E5 (2 beats) - G5 (1 beat)
+      587.33, 0, 0, 0, 523.25, 587.33,        // D5 (2 beats) - C5 D5 (1 beat)
+      659.25, 0, 0, 0, 783.99, 0,             // E5 (2 beats) - G5 (1 beat)
+      587.33, 0, 0, 0, 0, 0,                  // D5 (3 beats)
+      659.25, 0, 0, 0, 783.99, 0,             // E5 (2 beats) - G5 (1 beat)
+      1174.66, 0, 0, 0, 1046.50, 0,           // D6 (2 beats) - C6 (1 beat)
+      783.99, 0, 0, 0, 698.46, 659.25,        // G5 (2 beats) - F5 E5 (1 beat)
+      587.33, 0, 0, 0, 0, 0,                  // D5 (3 beats)
     ]
     const adventureBass = [
-      196.0, 246.94, 293.66, 196.0, 246.94, 293.66,
-      196.0, 246.94, 293.66, 196.0, 246.94, 293.66,
-      130.81, 164.81, 196.0, 174.61, 220.0, 261.63,
-      196.0, 246.94, 293.66, 196.0, 246.94, 293.66,
+      196.0, 0, 246.94, 0, 293.66, 0,         // G3 - B3 - D4
+      174.61, 0, 220.0, 0, 261.63, 0,         // F3 - A3 - C4
+      196.0, 0, 246.94, 0, 293.66, 0,         // G3 - B3 - D4
+      174.61, 0, 220.0, 0, 261.63, 0,         // F3 - A3 - C4
+      130.81, 0, 164.81, 0, 196.0, 0,         // C3 - E3 - G3
+      174.61, 0, 220.0, 0, 261.63, 0,         // F3 - A3 - C4
+      196.0, 0, 246.94, 0, 293.66, 0,         // G3 - B3 - D4
+      146.83, 0, 196.0, 0, 246.94, 0,         // D3 - G3 - B3
     ]
 
     // OoT Boss Battle Theme motif (D minor / chromatic tension)
@@ -154,16 +166,16 @@ class SoundEngine {
           osc.connect(filter)
           filter.connect(gain)
         } else {
-          const dur = isIntro ? 0.42 : 0.36
+          const dur = isIntro ? 0.48 : 0.78
           gain.gain.setValueAtTime(0.001, now)
-          gain.gain.linearRampToValueAtTime(0.048, now + 0.05)
+          gain.gain.linearRampToValueAtTime(0.052, now + 0.06)
           gain.gain.exponentialRampToValueAtTime(0.001, now + dur)
           osc.connect(gain)
         }
 
         gain.connect(this.masterGain!)
         osc.start(now)
-        osc.stop(now + (isBattle ? 0.16 : isIntro ? 0.45 : 0.38))
+        osc.stop(now + (isBattle ? 0.16 : isIntro ? 0.5 : 0.8))
       }
 
       const bFreq = bass[idx]
@@ -180,7 +192,7 @@ class SoundEngine {
         osc.stop(now + (isBattle ? 0.14 : 0.36))
       }
 
-      const stepMs = isBattle ? 155 : isIntro ? 420 : 350
+      const stepMs = isBattle ? 155 : isIntro ? 420 : 260
       this.bgmTimer = window.setTimeout(tick, stepMs)
     }
 
@@ -393,9 +405,30 @@ class SoundEngine {
     gain.gain.setValueAtTime(0.16, now)
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1)
     osc.connect(gain)
-    gain.connect(ctx.destination)
+    gain.connect(this.getOut() || ctx.destination)
     osc.start(now)
     osc.stop(now + 0.11)
+  }
+
+  // Funny Zelda Cucco cluck!
+  public playCuccoCluck() {
+    const ctx = this.ensureCtx()
+    if (!ctx) return
+    const now = ctx.currentTime
+    ;[0, 0.08].forEach((offset) => {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(480, now + offset)
+      osc.frequency.exponentialRampToValueAtTime(760, now + offset + 0.04)
+      osc.frequency.exponentialRampToValueAtTime(360, now + offset + 0.07)
+      gain.gain.setValueAtTime(0.16, now + offset)
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.075)
+      osc.connect(gain)
+      gain.connect(this.getOut() || ctx.destination)
+      osc.start(now + offset)
+      osc.stop(now + offset + 0.08)
+    })
   }
 
   public playChime() {
