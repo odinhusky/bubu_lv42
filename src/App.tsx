@@ -91,7 +91,11 @@ export function App() {
       {/* Subtle Top-Right Audio Toggle */}
       <button
         type="button"
-        onClick={toggleMute}
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation()
+          toggleMute()
+        }}
         aria-label={muted ? '開啟音效' : '靜音'}
         className="fixed right-3 top-3 z-40 rounded-full border border-amber-400/30 bg-[#0e1924]/85 p-2 text-amber-200 shadow-md backdrop-blur-sm hover:border-amber-300"
       >

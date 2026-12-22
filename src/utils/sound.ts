@@ -3,6 +3,7 @@ export type BgmMode = 'intro' | 'battle' | 'adventure'
 
 class SoundEngine {
   private ctx: AudioContext | null = null
+  private masterGain: GainNode | null = null
   private bgmTimer: number | null = null
   private bgmStep = 0
   private bgmPlaying = false
@@ -18,6 +19,9 @@ class SoundEngine {
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
       if (AudioCtx) {
         this.ctx = new AudioCtx()
+        this.masterGain = this.ctx.createGain()
+        this.masterGain.gain.value = 1
+        this.masterGain.connect(this.ctx.destination)
       }
     }
     if (this.ctx && this.ctx.state === 'suspended') {
@@ -26,7 +30,14 @@ class SoundEngine {
     return this.ctx
   }
 
+  private getOut(): AudioNode | null {
+    const ctx = this.ensureCtx()
+    if (!ctx || !this.masterGain) return null
+    return this.masterGain
+  }
+
   public unlock() {
+    if (this.muted) return
     this.ensureCtx()
     this.startBgm()
   }
@@ -35,7 +46,19 @@ class SoundEngine {
     this.muted = mute
     if (mute) {
       this.stopBgm()
+      if (this.masterGain && this.ctx) {
+        this.masterGain.gain.setValueAtTime(0, this.ctx.currentTime)
+      }
+      if (this.ctx && this.ctx.state === 'running') {
+        this.ctx.suspend().catch(() => {})
+      }
     } else {
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {})
+      }
+      if (this.masterGain && this.ctx) {
+        this.masterGain.gain.setValueAtTime(1, this.ctx.currentTime)
+      }
       this.startBgm()
     }
   }
@@ -138,7 +161,7 @@ class SoundEngine {
           osc.connect(gain)
         }
 
-        gain.connect(c.destination)
+        gain.connect(this.masterGain!)
         osc.start(now)
         osc.stop(now + (isBattle ? 0.16 : isIntro ? 0.45 : 0.38))
       }
@@ -152,7 +175,7 @@ class SoundEngine {
         gain.gain.setValueAtTime(isBattle ? 0.05 : 0.028, now)
         gain.gain.exponentialRampToValueAtTime(0.001, now + (isBattle ? 0.13 : 0.34))
         osc.connect(gain)
-        gain.connect(c.destination)
+        gain.connect(this.masterGain!)
         osc.start(now)
         osc.stop(now + (isBattle ? 0.14 : 0.36))
       }
@@ -190,7 +213,7 @@ class SoundEngine {
       gain.gain.linearRampToValueAtTime(0.18, now + t + 0.015)
       gain.gain.exponentialRampToValueAtTime(0.001, now + t + d)
       osc.connect(gain)
-      gain.connect(ctx.destination)
+      gain.connect(this.getOut() || ctx.destination)
       osc.start(now + t)
       osc.stop(now + t + d + 0.02)
     })
@@ -228,7 +251,7 @@ class SoundEngine {
       gain.gain.setValueAtTime(0.16 / (idx + 1), now)
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24)
       osc.connect(gain)
-      gain.connect(ctx.destination)
+      gain.connect(this.getOut() || ctx.destination)
       osc.start(now)
       osc.stop(now + 0.25)
     })
@@ -281,7 +304,7 @@ class SoundEngine {
       gain.gain.setValueAtTime(0.2, now)
       gain.gain.exponentialRampToValueAtTime(0.001, now + (idx === notes.length - 1 ? 0.55 : 0.15))
       osc.connect(gain)
-      gain.connect(ctx.destination)
+      gain.connect(this.getOut() || ctx.destination)
       osc.start(now)
       osc.stop(now + 0.6)
     })
@@ -388,7 +411,7 @@ class SoundEngine {
       gain.gain.setValueAtTime(0.15, now)
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35)
       osc.connect(gain)
-      gain.connect(ctx.destination)
+      gain.connect(this.getOut() || ctx.destination)
       osc.start(now)
       osc.stop(now + 0.36)
     })

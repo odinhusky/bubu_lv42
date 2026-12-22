@@ -10,22 +10,25 @@ interface QuestIntroStageProps {
 const MAX_LAYER = 999
 
 export function QuestIntroStage({ onAccept }: QuestIntroStageProps) {
+  const [started, setStarted] = useState(false)
   const [showTriforce, setShowTriforce] = useState(true)
   const [layer, setLayer] = useState(1)
 
   const isFinalLayer = layer >= MAX_LAYER
 
   useEffect(() => {
-    sound.unlock()
+    if (!started) return
     const timer = setTimeout(() => {
       setShowTriforce(false)
       sound.playSystemPopup()
     }, 5000)
     return () => clearTimeout(timer)
-  }, [])
+  }, [started])
 
-  const handleUnlockAudio = () => {
+  const handleStart = () => {
     sound.unlock()
+    sound.playChime()
+    setStarted(true)
   }
 
   const handleDecline = () => {
@@ -46,11 +49,35 @@ export function QuestIntroStage({ onAccept }: QuestIntroStageProps) {
 
   const visualStackCount = Math.min(layer - 1, 12)
 
+  if (!started) {
+    return (
+      <div className="no-select relative flex min-h-[100svh] flex-col items-center justify-center px-5 text-center">
+        <motion.button
+          type="button"
+          onClick={handleStart}
+          whileTap={{ scale: 0.95 }}
+          animate={{ scale: [1, 1.04, 1] }}
+          transition={{ repeat: Infinity, duration: 2.2, ease: 'easeInOut' }}
+          className="flex cursor-pointer flex-col items-center rounded-2xl border border-slate-300/40 bg-[#0d1924]/90 px-8 py-7 shadow-[0_0_40px_rgba(226,232,240,0.2)] backdrop-blur-md"
+        >
+          <svg viewBox="0 0 120 105" className="h-20 w-20 drop-shadow-[0_0_18px_rgba(255,255,255,0.7)]">
+            <polygon points="60,6 32,54 88,54" fill="#e2e8f0" stroke="#ffffff" strokeWidth="2" />
+            <polygon points="32,54 4,102 60,102" fill="#e2e8f0" stroke="#ffffff" strokeWidth="2" />
+            <polygon points="88,54 60,102 116,102" fill="#e2e8f0" stroke="#ffffff" strokeWidth="2" />
+          </svg>
+          <p className="mt-4 text-base font-black tracking-[0.2em] text-slate-100 uppercase">
+            點擊開啟勇者試煉
+          </p>
+          <p className="mt-1 text-xs text-sky-200/80">
+            （建議開啟聲音以獲得最佳體驗）
+          </p>
+        </motion.button>
+      </div>
+    )
+  }
+
   return (
-    <div
-      onPointerDown={handleUnlockAudio}
-      className="no-select relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-5"
-    >
+    <div className="no-select relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-5">
       <AnimatePresence mode="wait">
         {/* Phase 1: Radiant Silver-White Triforce Awakening Intro */}
         {showTriforce ? (
