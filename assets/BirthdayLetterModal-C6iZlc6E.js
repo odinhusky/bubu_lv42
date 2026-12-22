@@ -1,4 +1,4 @@
-import{a as e,c as t,l as n,o as r,r as i,u as a}from"./index-Gg4noIXC.js";var o={name:`fast-forward`,size:24,node:[[`path`,{d:`M12 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 12 18z`,key:`b19h5q`}],[`path`,{d:`M2 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 2 18z`,key:`h7h5ge`}]]};o.node;var s=t(o),c=a(n(),1),l=e(),u=`親愛的 Bubu：
+import{a as e,c as t,l as n,o as r,r as i,u as a}from"./index-DLQAzPgf.js";var o={name:`fast-forward`,size:24,node:[[`path`,{d:`M12 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 12 18z`,key:`b19h5q`}],[`path`,{d:`M2 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 2 18z`,key:`h7h5ge`}]]};o.node;var s=t(o),c=a(n(),1),l=e(),u=`親愛的 Bubu：
 
 42 歲生日快樂！
 
